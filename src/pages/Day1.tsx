@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import FileUpload from '../components/FileUpload'
 
@@ -9,6 +9,8 @@ type identifierOccurrence = {
 
 export default function Day1() {
   const puzzleLines = useRef<string[]>([])
+  const [partOne, setPartOne] = useState<number | null>(null)
+  const [partTwo, setPartTwo] = useState<number | null>(null)
 
   return (
     <>
@@ -27,14 +29,18 @@ export default function Day1() {
           puzzleLines.current.push(line)
         }}
         onReadComplete={() => {
-          alert(dayOnePartOne(puzzleLines.current))
+          setPartOne(dayOne(puzzleLines.current))
+          setPartTwo(dayOne(puzzleLines.current, false))
         }}
       />
+      <br />
+      <p>Part one: {partOne ?? 'Awaiting puzzle input'}</p>
+      <p>Part two: {partTwo ?? 'Awaiting puzzle input'}</p>
     </>
   )
 }
 
-function dayOnePartOne(puzzleInput: string[]): number {
+function dayOne(puzzleInput: string[], mostOccurring: boolean = true): number {
   const occurrences: identifierOccurrence[] = []
   for (let input of puzzleInput) {
     const occurrence = occurrences.find((x) => x.identifier === input)
@@ -46,7 +52,11 @@ function dayOnePartOne(puzzleInput: string[]): number {
     occurrences.push({ identifier: input, occurrence: 1 })
   }
 
-  occurrences.sort((a, b) => b.occurrence - a.occurrence)
+  if (mostOccurring) {
+    occurrences.sort((a, b) => b.occurrence - a.occurrence)
+  } else {
+    occurrences.sort((a, b) => a.occurrence - b.occurrence)
+  }
 
   return (
     Number(occurrences[0].identifier) *
