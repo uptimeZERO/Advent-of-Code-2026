@@ -39,7 +39,7 @@ function dayOnePartOne(puzzleInput: string[]): number {
   for (let input of puzzleInput) {
     const occurrence = occurrences.find((x) => x.identifier === input)
     if (occurrence) {
-      occurrences[occurrences.indexOf(occurrence)].occurrence++
+      occurrence.occurrence++
       continue
     }
 
