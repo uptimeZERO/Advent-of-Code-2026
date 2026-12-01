@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import FileUpload from '../components/FileUpload'
 
@@ -9,6 +9,8 @@ type identifierOccurrence = {
 
 export default function Day1() {
   const puzzleLines = useRef<string[]>([])
+  const [partOne, setPartOne] = useState<number | null>(null)
+  const [partTwo, setPartTwo] = useState<number | null>(null)
 
   return (
     <>
@@ -27,11 +29,13 @@ export default function Day1() {
           puzzleLines.current.push(line)
         }}
         onReadComplete={() => {
-          alert(
-            `Part one: ${dayOne(puzzleLines.current)}, Part two: ${dayOne(puzzleLines.current, false)}`,
-          )
+          setPartOne(dayOne(puzzleLines.current))
+          setPartTwo(dayOne(puzzleLines.current, false))
         }}
       />
+      <br />
+      <p>Part one: {partOne ?? 'Awaiting puzzle input'}</p>
+      <p>Part two: {partTwo ?? 'Awaiting puzzle input'}</p>
     </>
   )
 }
