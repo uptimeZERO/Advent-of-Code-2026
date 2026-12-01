@@ -13,8 +13,11 @@ Open the local URL printed by Vite, then select **Day 1** or go directly to `/da
 
 Run `npm run typecheck` to check types. `npm run build` also checks types and generates a production build in `dist/`. Run `npm run preview` to serve that build locally.
 
-## Linting and formatting
+## Linting, formatting, and tests
 
 - `npm run lint` checks the code with Oxlint.
 - `npm run format` formats the project with Oxfmt.
 - `npm run format:check` checks formatting without editing files.
+- `npm test` runs Vitest once and succeeds if there are no tests yet.
+
+`npm install` sets up Husky. Before each commit, Husky runs `npm run lint`, `npm run format:check`, and `npm test`. A failing check blocks the commit.
