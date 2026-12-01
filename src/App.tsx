@@ -1,8 +1,24 @@
+import { Link, Route, Routes } from 'react-router-dom'
+import Day1 from './pages/Day1'
+
 export default function App() {
   return (
     <main>
-      <h1>Advent of Code 2026</h1>
-      <a href="https://adventofcode.com/2026">View the puzzles</a>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <>
+              <h1>Advent of Code 2026</h1>
+              <p>
+                <Link to="/day/1">Day 1</Link>
+              </p>
+              <a href="https://adventofcode.com/2026">View the puzzles</a>
+            </>
+          }
+        />
+        <Route path="/day/1" element={<Day1 />} />
+      </Routes>
     </main>
   )
 }
