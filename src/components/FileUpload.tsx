@@ -3,9 +3,10 @@ import { useState, type ChangeEvent } from 'react'
 type FileUploadProps = {
   onLineRead: (line: string) => void
   onReadStart?: () => void
+  onReadComplete?: () => void | Promise<void>
 }
 
-export default function FileUpload({ onLineRead, onReadStart }: FileUploadProps) {
+export default function FileUpload({ onLineRead, onReadStart, onReadComplete }: FileUploadProps) {
   const [isReading, setIsReading] = useState(false)
   const [status, setStatus] = useState('')
 
@@ -28,6 +29,7 @@ export default function FileUpload({ onLineRead, onReadStart }: FileUploadProps)
         onLineRead(line)
       }
 
+      await onReadComplete?.()
       setStatus(`Read ${lines.length} ${lines.length === 1 ? 'line' : 'lines'} from ${file.name}.`)
     } catch {
       setStatus(`Could not process ${file.name}.`)
