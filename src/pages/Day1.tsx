@@ -27,14 +27,16 @@ export default function Day1() {
           puzzleLines.current.push(line)
         }}
         onReadComplete={() => {
-          alert(dayOnePartOne(puzzleLines.current))
+          alert(
+            `Part one: ${dayOne(puzzleLines.current)}, Part two: ${dayOne(puzzleLines.current, false)}`,
+          )
         }}
       />
     </>
   )
 }
 
-function dayOnePartOne(puzzleInput: string[]): number {
+function dayOne(puzzleInput: string[], mostOccurring: boolean = true): number {
   const occurrences: identifierOccurrence[] = []
   for (let input of puzzleInput) {
     const occurrence = occurrences.find((x) => x.identifier === input)
@@ -46,7 +48,11 @@ function dayOnePartOne(puzzleInput: string[]): number {
     occurrences.push({ identifier: input, occurrence: 1 })
   }
 
-  occurrences.sort((a, b) => b.occurrence - a.occurrence)
+  if (mostOccurring) {
+    occurrences.sort((a, b) => b.occurrence - a.occurrence)
+  } else {
+    occurrences.sort((a, b) => a.occurrence - b.occurrence)
+  }
 
   return (
     Number(occurrences[0].identifier) *
