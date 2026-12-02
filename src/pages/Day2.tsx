@@ -36,8 +36,8 @@ export default function Day2() {
           puzzleInput.current.push(char)
         }}
         onReadComplete={() => {
-          setPartOne(dayOne(puzzleInput.current))
-          setPartTwo(dayOne(puzzleInput.current))
+          setPartOne(dayTwo(puzzleInput.current))
+          setPartTwo(dayTwo(puzzleInput.current))
         }}
       />
       <br />
@@ -47,7 +47,7 @@ export default function Day2() {
   )
 }
 
-function dayOne(puzzleInput: string[]): number {
+function dayTwo(puzzleInput: string[]): number {
   let distance = 0
   let currentWaypoint = 'r'
   for (let waypoint of puzzleInput) {
