@@ -37,7 +37,7 @@ export default function Day2() {
         }}
         onReadComplete={() => {
           setPartOne(dayTwo(puzzleInput.current))
-          setPartTwo(dayTwo(puzzleInput.current))
+          setPartTwo(dayTwo(rearrangeToMaximiseDistance(puzzleInput.current)))
         }}
       />
       <br />
@@ -56,6 +56,30 @@ function dayTwo(puzzleInput: string[]): number {
   }
 
   return distance
+}
+
+function rearrangeToMaximiseDistance(puzzleInput: string[]): string[] {
+  let rearrangedWaypoints: string[] = []
+  if (puzzleInput.includes('r')) {
+    rearrangedWaypoints = [...rearrangedWaypoints, ...puzzleInput.filter((x) => x === 'r')]
+  }
+  if (puzzleInput.includes('v')) {
+    rearrangedWaypoints = [...rearrangedWaypoints, ...puzzleInput.filter((x) => x === 'v')]
+  }
+  if (puzzleInput.includes('b')) {
+    rearrangedWaypoints = [...rearrangedWaypoints, ...puzzleInput.filter((x) => x === 'b')]
+  }
+  if (puzzleInput.includes('g')) {
+    rearrangedWaypoints = [...rearrangedWaypoints, ...puzzleInput.filter((x) => x === 'g')]
+  }
+  if (puzzleInput.includes('y')) {
+    rearrangedWaypoints = [...rearrangedWaypoints, ...puzzleInput.filter((x) => x === 'y')]
+  }
+  if (puzzleInput.includes('o')) {
+    rearrangedWaypoints = [...rearrangedWaypoints, ...puzzleInput.filter((x) => x === 'o')]
+  }
+
+  return rearrangedWaypoints
 }
 
 function getNextWaypointDistance(currentWaypoint: string, nextWaypoint: string) {
