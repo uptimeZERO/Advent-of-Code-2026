@@ -30,7 +30,7 @@ export default function Day3() {
           max.current = puzzleInput.current.length
           parseGrid(puzzleInput.current)
           setPartOne(getSquares(max.current))
-          setPartTwo(getSquares(max.current))
+          setPartTwo(getSquares(max.current, true))
         }}
       />
       <br />
@@ -52,7 +52,7 @@ function parseGrid(puzzleInput: string[]) {
   }
 }
 
-function getSquares(max: number): number {
+function getSquares(max: number, includeRotations: boolean = false): number {
   let squares = 0
   for (let y = 0; y < max - 1; y++) {
     for (let x = 0; x < max - 1; x++) {
@@ -64,6 +64,20 @@ function getSquares(max: number): number {
             (grid.get(y + (next - x))?.get(next) ?? false)
           ) {
             squares++
+          }
+        }
+
+        if (includeRotations) {
+          for (let deltaY = 1; deltaY < max; deltaY++) {
+            for (let deltaX = 1; deltaX < max; deltaX++) {
+              if (
+                (grid.get(y + deltaY)?.get(x + deltaX) ?? false) &&
+                (grid.get(y + deltaX)?.get(x - deltaY) ?? false) &&
+                (grid.get(y + deltaX * 2)?.get(x + deltaX) ?? false)
+              ) {
+                squares++
+              }
+            }
           }
         }
       }
