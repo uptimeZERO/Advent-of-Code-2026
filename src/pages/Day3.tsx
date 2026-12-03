@@ -6,8 +6,7 @@ const grid = new Map<number, Map<number, boolean>>()
 
 export default function Day3() {
   const puzzleInput = useRef<string[]>([])
-  const maxX = useRef<number>(0)
-  const maxY = useRef<number>(0)
+  const max = useRef<number>(0)
   const [partOne, setPartOne] = useState<number | null>(null)
   const [partTwo, setPartTwo] = useState<number | null>(null)
 
@@ -28,12 +27,10 @@ export default function Day3() {
           puzzleInput.current.push(line)
         }}
         onReadComplete={() => {
-          maxX.current = puzzleInput.current[0].length
-          maxY.current = puzzleInput.current.length
+          max.current = puzzleInput.current.length
           parseGrid(puzzleInput.current)
-
-          setPartOne(getSquares(maxX.current, maxY.current))
-          setPartTwo(getSquares(maxX.current, maxY.current))
+          setPartOne(getSquares(max.current))
+          setPartTwo(getSquares(max.current))
         }}
       />
       <br />
@@ -55,16 +52,16 @@ function parseGrid(puzzleInput: string[]) {
   }
 }
 
-function getSquares(maxX: number, maxY: number): number {
+function getSquares(max: number): number {
   let squares = 0
-  for (let i = 0; i < maxY; i++) {
-    for (let j = 0; j < maxX; j++) {
-      if (grid.get(i)?.get(j) ?? false) {
-        for (let k = j + 1; k < maxX; k++) {
+  for (let y = 0; y < max - 1; y++) {
+    for (let x = 0; x < max - 1; x++) {
+      if (grid.get(y)?.get(x) ?? false) {
+        for (let next = x + 1; next < max; next++) {
           if (
-            (grid.get(i)?.get(k) ?? false) &&
-            (grid.get(k)?.get(j) ?? false) &&
-            (grid.get(k)?.get(k) ?? false)
+            (grid.get(y)?.get(next) ?? false) &&
+            (grid.get(y + (next - x))?.get(x) ?? false) &&
+            (grid.get(y + (next - x))?.get(next) ?? false)
           ) {
             squares++
           }
