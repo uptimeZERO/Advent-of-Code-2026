@@ -68,12 +68,12 @@ function getSquares(max: number, includeRotations: boolean = false): number {
         }
 
         if (includeRotations) {
-          for (let deltaY = 1; deltaY < max; deltaY++) {
-            for (let deltaX = 1; deltaX < max; deltaX++) {
+          for (let deltaY = 1; deltaY < (max + 1); deltaY++) {
+            for (let deltaX = 1; deltaX < (max + 1); deltaX++) {
               if (
                 (grid.get(y + deltaY)?.get(x + deltaX) ?? false) &&
                 (grid.get(y + deltaX)?.get(x - deltaY) ?? false) &&
-                (grid.get(y + deltaX * 2)?.get(x + deltaX) ?? false)
+                (grid.get(y + (deltaX + deltaY))?.get(x + (deltaX - deltaY)) ?? false)
               ) {
                 squares++
               }
