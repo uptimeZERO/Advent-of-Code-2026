@@ -47,50 +47,47 @@ function getTotalInstructionLength(barcodes: string[]): number {
 
 function getInstructionLength(barcode: string): number {
   const barcodeChars = barcode.split('')
-  if (
-    barcodeChars.every((x) => x === barcodeChars[0]) ||
-    [...new Set(barcodeChars.filter((x) => x !== '?'))].length === 1
-  ) {
-    return 1
-  }
-
   const rotatedBarcode = rotateUntilNotWildcard(barcodeChars)
-  let failed = false
-  const indexOfNextNotWildcard = rotatedBarcode
-    .split('')
-    .slice(1)
-    .findIndex((x) => x !== '?')
-  for (
-    let i = indexOfNextNotWildcard <= 0 ? 2 : indexOfNextNotWildcard + 2;
-    i < rotatedBarcode.length;
-    i++
-  ) {
-    const patternRegex = getPatternRegex(rotatedBarcode.slice(0, i))
-    const chunks = rotatedBarcode.match(new RegExp(`.{1,${i}}`, 'g')) || []
-    for (let chunk of chunks) {
-      if (chunk.length < i) {
-        chunk = `${chunk}${'?'.repeat(i - chunk.length)}`
-      }
-      if (!patternRegex.test(chunk)) {
-        failed = true
-        break
-      }
-    }
-
-    if (failed) {
-      failed = false
-      continue
-    }
-
-    if (!failed) {
-      console.log(
-        `${rotatedBarcode} longest ${Math.max(...rotatedBarcode.split('?').map((x) => x.length))}`,
-      )
-      return i
+  let instructionSet = 1
+  for (instructionSet; instructionSet < rotatedBarcode.length; instructionSet++) {
+    let patternToMatch = rotatedBarcode.slice(0, instructionSet)
+    const chunks = rotatedBarcode.match(new RegExp(`.{1,${instructionSet}}`, 'g')) || []
+    if (patternMatchesChunks(patternToMatch, chunks)) {
+      console.log(`${instructionSet} using pattern ${patternToMatch} for ${rotatedBarcode}`)
+      return instructionSet
     }
   }
 
-  return barcodeChars.length
+  return instructionSet
+}
+
+function patternMatchesChunks(pattern: string, chunks: string[]): boolean {
+  let match = true
+  for (let chunk of chunks) {
+    for (let i = 0; i < pattern.length; i++) {
+      if (chunk.length < pattern.length) {
+        chunk = `${chunk}${'?'.repeat(pattern.length - chunk.length)}`
+      }
+
+      if (pattern[i] === '?' && chunk[i] !== '?') {
+        const patternChars = pattern.split('')
+        patternChars[i] = chunk[i]
+        pattern = patternChars.join('')
+      }
+
+      if (chunk[i] === '?' && pattern[i] !== '?') {
+        const chunkChars = chunk.split('')
+        chunkChars[i] = pattern[i]
+        chunk = chunkChars.join('')
+      }
+
+      if (pattern[i] !== chunk[i]) {
+        return false
+      }
+    }
+  }
+
+  return match
 }
 
 function rotateUntilNotWildcard(barcodeChars: string[]): string {
@@ -101,15 +98,4 @@ function rotateUntilNotWildcard(barcodeChars: string[]): string {
   if (index <= 0) return [...barcodeChars].join('')
 
   return [...barcodeChars.slice(index), ...barcodeChars.slice(0, index)].join('')
-}
-
-function getPatternRegex(pattern: string): RegExp {
-  const patternChars = pattern.split('')
-  let regex = ``
-  for (let patternChar of patternChars) {
-    const patternCharRegex = patternChar === '?' ? '.' : `[${patternChar}?]{1}`
-    regex = `${regex}${patternCharRegex}`
-  }
-
-  return new RegExp(regex)
 }
