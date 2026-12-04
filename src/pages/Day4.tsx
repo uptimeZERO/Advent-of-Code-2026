@@ -83,6 +83,9 @@ function getInstructionLength(barcode: string): number {
     }
 
     if (!failed) {
+      console.log(
+        `${rotatedBarcode} longest ${Math.max(...rotatedBarcode.split('?').map((x) => x.length))}`,
+      )
       return i
     }
   }
