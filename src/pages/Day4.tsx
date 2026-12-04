@@ -4,7 +4,6 @@ import FileUpload from '../components/FileUpload'
 
 export default function Day4() {
   const puzzleInput = useRef<string[]>([])
-  const max = useRef<number>(0)
   const [partOne, setPartOne] = useState<number | null>(null)
   const [partTwo, setPartTwo] = useState<number | null>(null)
 
@@ -25,10 +24,8 @@ export default function Day4() {
           puzzleInput.current.push(line)
         }}
         onReadComplete={() => {
-          max.current = puzzleInput.current.length
-          parseGrid(puzzleInput.current)
-          setPartOne(getSquares(max.current))
-          setPartTwo(getSquares(max.current, true))
+          setPartOne(getTotalInstructionLength(puzzleInput.current))
+          setPartTwo(getTotalInstructionLength(puzzleInput.current))
         }}
       />
       <br />
@@ -48,18 +45,54 @@ function getTotalInstructionLength(barcodes: string[]): number {
 }
 
 function getInstructionLength(barcode: string): number {
-  let instructionLength = 0
   const barcodeChars = barcode.split('')
-  if (barcodeChars.every((x) => x === barcodeChars[0])) {
+  if (
+    barcodeChars.every((x) => x === barcodeChars[0]) ||
+    [...new Set(barcodeChars.filter((x) => x !== '?'))].length === 1
+  ) {
     return 1
   }
 
-  const tokens: string[] = []
-  let tokenBuffer = ''
-  let storeTokenBuffer = false
-  for (let barcodeChar of barcodeChars) {
-    if (barcodeChar !== '?') {
-      storeTokenBuffer = true
+  const rotatedBarcode = rotateUntilNotWildcard(barcodeChars)
+  let failed = false
+  for (let i = 2; i < rotatedBarcode.length; i++) {
+    const patternRegex = getPatternRegex(rotatedBarcode.slice(0, i))
+    const chunks = rotatedBarcode.match(new RegExp(`.{1,${i}}`, 'g')) || []
+    for (let chunk of chunks) {
+      if (!patternRegex.test(chunk)) {
+        failed = true
+        break
+      }
+    }
+
+    if (failed) {
+      failed = false
+      continue
+    }
+
+    if (!failed) {
+      return i
     }
   }
+
+  return barcodeChars.length
+}
+
+function rotateUntilNotWildcard(barcodeChars: string[]): string {
+  const index = barcodeChars.findIndex((x) => x !== '?')
+
+  if (index <= 0) return [...barcodeChars].join()
+
+  return [...barcodeChars.slice(index), ...barcodeChars.slice(0, index)].join()
+}
+
+function getPatternRegex(pattern: string): RegExp {
+  const patternChars = pattern.split('')
+  let regex = `(`
+  for (let patternChar of patternChars) {
+    const patternCharRegex = patternChar === '?' ? '.' : `${patternChar}{1}`
+    regex = `${regex}${patternCharRegex}`
+  }
+
+  return new RegExp(`${regex})`, 'g')
 }
