@@ -25,7 +25,6 @@ export default function Day4() {
         }}
         onReadComplete={() => {
           setPartOne(getTotalInstructionLength(puzzleInput.current))
-          setPartTwo(getTotalInstructionLength(puzzleInput.current))
         }}
       />
       <br />
@@ -38,7 +37,9 @@ export default function Day4() {
 function getTotalInstructionLength(barcodes: string[]): number {
   let totalInstructionLength = 0
   for (let barcode of barcodes) {
-    totalInstructionLength += getInstructionLength(barcode)
+    const instructionLength = getInstructionLength(barcode)
+    console.log(`${instructionLength} instructions for ${barcode}`)
+    totalInstructionLength += instructionLength
   }
 
   return totalInstructionLength
@@ -67,7 +68,6 @@ function getInstructionLength(barcode: string): number {
     const patternRegex = getPatternRegex(rotatedBarcode.slice(0, i))
     const chunks = rotatedBarcode.match(new RegExp(`.{1,${i}}`, 'g')) || []
     for (let chunk of chunks) {
-      debugger
       if (chunk.length < i) {
         chunk = `${chunk}${'?'.repeat(i - chunk.length)}`
       }
@@ -91,6 +91,8 @@ function getInstructionLength(barcode: string): number {
 }
 
 function rotateUntilNotWildcard(barcodeChars: string[]): string {
+  if (barcodeChars[0] !== '?') return barcodeChars.join('')
+
   const index = barcodeChars.findIndex((x) => x !== '?')
 
   if (index <= 0) return [...barcodeChars].join('')
