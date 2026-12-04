@@ -55,10 +55,22 @@ function getInstructionLength(barcode: string): number {
 
   const rotatedBarcode = rotateUntilNotWildcard(barcodeChars)
   let failed = false
-  for (let i = 2; i < rotatedBarcode.length; i++) {
+  const indexOfNextNotWildcard = rotatedBarcode
+    .split('')
+    .slice(1)
+    .findIndex((x) => x !== '?')
+  for (
+    let i = indexOfNextNotWildcard <= 0 ? 2 : indexOfNextNotWildcard + 2;
+    i < rotatedBarcode.length;
+    i++
+  ) {
     const patternRegex = getPatternRegex(rotatedBarcode.slice(0, i))
     const chunks = rotatedBarcode.match(new RegExp(`.{1,${i}}`, 'g')) || []
     for (let chunk of chunks) {
+      debugger
+      if (chunk.length < i) {
+        chunk = `${chunk}${'?'.repeat(i - chunk.length)}`
+      }
       if (!patternRegex.test(chunk)) {
         failed = true
         break
@@ -81,18 +93,18 @@ function getInstructionLength(barcode: string): number {
 function rotateUntilNotWildcard(barcodeChars: string[]): string {
   const index = barcodeChars.findIndex((x) => x !== '?')
 
-  if (index <= 0) return [...barcodeChars].join()
+  if (index <= 0) return [...barcodeChars].join('')
 
-  return [...barcodeChars.slice(index), ...barcodeChars.slice(0, index)].join()
+  return [...barcodeChars.slice(index), ...barcodeChars.slice(0, index)].join('')
 }
 
 function getPatternRegex(pattern: string): RegExp {
   const patternChars = pattern.split('')
-  let regex = `(`
+  let regex = ``
   for (let patternChar of patternChars) {
-    const patternCharRegex = patternChar === '?' ? '.' : `${patternChar}{1}`
+    const patternCharRegex = patternChar === '?' ? '.' : `[${patternChar}?]{1}`
     regex = `${regex}${patternCharRegex}`
   }
 
-  return new RegExp(`${regex})`, 'g')
+  return new RegExp(regex)
 }
