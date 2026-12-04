@@ -25,6 +25,7 @@ export default function Day4() {
         }}
         onReadComplete={() => {
           setPartOne(getTotalInstructionLength(puzzleInput.current))
+          setPartTwo(getTotalInstructionLength([puzzleInput.current.join('')]))
         }}
       />
       <br />
@@ -38,7 +39,6 @@ function getTotalInstructionLength(barcodes: string[]): number {
   let totalInstructionLength = 0
   for (let barcode of barcodes) {
     const instructionLength = getInstructionLength(barcode)
-    console.log(`${instructionLength} instructions for ${barcode}`)
     totalInstructionLength += instructionLength
   }
 
@@ -53,7 +53,6 @@ function getInstructionLength(barcode: string): number {
     let patternToMatch = rotatedBarcode.slice(0, instructionSet)
     const chunks = rotatedBarcode.match(new RegExp(`.{1,${instructionSet}}`, 'g')) || []
     if (patternMatchesChunks(patternToMatch, chunks)) {
-      console.log(`${instructionSet} using pattern ${patternToMatch} for ${rotatedBarcode}`)
       return instructionSet
     }
   }
